@@ -148,3 +148,19 @@ def unlike_tweet(tweet_id):
     db.session.commit()
 
     return jsonify({'message': 'Tweet unliked'}), 200
+
+from flask import request, jsonify
+
+@api.route('/tweets/search')
+def search_tweets():
+    query = request.args.get('q', '').lower()
+
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT id, content, user_id, created_at
+        FROM tweets
+        WHERE LOWER(content) LIKE %s
+    """, (f"%{query}%",))
+
+    results = cur.fetchall()
+    return jsonify(results)
